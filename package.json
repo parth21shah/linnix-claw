@@ -1,0 +1,29 @@
+{
+  "name": "linnix-claw",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Linnix-Claw: Kernel-attested AI agent commerce — skills, settlement contracts, and specifications",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "workspaces": [
+    "skills/openclaw-ts"
+  ],
+  "scripts": {
+    "build": "npm run build:skill && npm run build:contracts",
+    "build:skill": "cd skills/openclaw-ts && npm run build",
+    "build:contracts": "npx hardhat compile",
+    "test": "npm run test:skill && npm run test:contracts",
+    "test:skill": "cd skills/openclaw-ts && npm test",
+    "test:contracts": "npx hardhat test",
+    "lint": "cd skills/openclaw-ts && npm run lint",
+    "clean": "cd skills/openclaw-ts && npm run clean && rm -rf artifacts cache"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^6.1.0",
+    "@openzeppelin/contracts": "^5.4.0",
+    "hardhat": "^2.28.6"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

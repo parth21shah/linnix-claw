@@ -1,0 +1,31 @@
+{
+  "name": "@linnix/openclaw-skill",
+  "version": "0.1.0",
+  "description": "OpenClaw TypeScript skill — AI agent mandate, receipt, and status tools over cognitod UDS",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "openclaw-skill": "dist/cli.js"
+  },
+  "files": [
+    "dist/",
+    "openclaw-skill.json"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "tsc && node --test dist/tests/tools.test.js",
+    "lint": "tsc --noEmit",
+    "clean": "rm -rf dist",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "typescript": "^5.5.0",
+    "@types/node": "^22.0.0"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

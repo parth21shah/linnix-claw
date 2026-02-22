@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ── OpenClaw TypeScript Skill ────────────────────────────────────────────
+  skill:
+    name: OpenClaw Skill (TypeScript)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: skills/openclaw-ts
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: skills/openclaw-ts/package-lock.json
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - run: npm test
+
+  # ── Solidity Settlement Contracts ────────────────────────────────────────
+  contracts:
+    name: Settlement Contracts (Hardhat)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - run: npm ci
+      - run: npx hardhat compile
+      - run: npx hardhat test
+
+  # ── Cognitod Claw Integration (cross-repo) ──────────────────────────────
+  cognitod-claw:
+    name: Cognitod Claw Modules
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: pshahlinux/linnix-opensource
+          ref: claw-kernel-foundation
+          path: linnix-opensource
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: linnix-opensource
+
+      - name: Clippy (Claw modules)
+        working-directory: linnix-opensource
+        run: cargo clippy -p cognitod --all-targets -- -D warnings
+
+      - name: Unit tests (Claw modules)
+        working-directory: linnix-opensource
+        run: |
+          cargo test -p cognitod -- \
+            commerce \
+            mandate \
+            receipt \
+            spend \
+            compliance \
+            privacy \
+            claw_metrics \
+            identity
+
+      - name: Full cognitod test suite
+        working-directory: linnix-opensource
+        run: cargo test -p cognitod
+
+  # ── BDD Spend Control Tests ─────────────────────────────────────────────
+  bdd:
+    name: BDD Spend Control Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: pshahlinux/linnix-opensource
+          ref: claw-kernel-foundation
+          path: linnix-opensource
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: linnix-opensource
+
+      - name: Run BDD scenarios
+        working-directory: linnix-opensource
+        run: cargo test --test bdd_spend -- --format pretty
